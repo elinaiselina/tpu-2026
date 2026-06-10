@@ -1,17 +1,18 @@
 """Reward functions for GRPO on GSM8K.
 
-This variant keeps the baseline's useful shaping signal, but makes true
-answer correctness dominate the reward. The original reward assigned format
-rewards on the same scale as correctness, so the policy could improve reward
-by learning tags and generic reasoning while losing numeric accuracy.
+This variant keeps true answer correctness as the main signal while preventing
+the reward-v1 failure mode where the policy learned empty or very short
+completions. Missing answers are penalised explicitly, and length is penalised
+only after the required tags are present.
 
 The total reward is still the sum of REWARD_FNS, but the scales are:
 
-  1. match_format_exactly        -- weak full-template shaping, max +0.5
-  2. match_format_approximately  -- weak tag-count shaping, range [-0.25,+0.5]
-  3. check_answer                -- main correctness reward, max +4.0
-  4. check_numbers               -- small fallback only when strict format fails
-  5. length_penalty              -- mild penalty for long generic completions
+  1. no_answer_penalty           -- explicit empty/missing-answer penalty
+  2. match_format_exactly        -- moderate full-template shaping, max +1.25
+  3. match_format_approximately  -- tag-count shaping, range [-0.25,+1.0]
+  4. check_answer                -- main correctness reward, max +4.0
+  5. check_numbers               -- small fallback only when strict format fails
+  6. length_penalty              -- only applies once the full template parses
 """
 import re
 
@@ -60,24 +61,41 @@ def _numeric_reward(guess, true, correct, close_10, close_20, wrong):
     return wrong
 
 
+def _has_answer_tag(response):
+    return solution_start in response and solution_end in response
+
+
+def no_answer_penalty(prompts, completions, **kwargs):
+    """Close the reward-v1 loophole: empty/no-answer completions are bad."""
+    scores = []
+    for response in completions:
+        if not response.strip():
+            scores.append(-1.0)
+        elif not _has_answer_tag(response):
+            scores.append(-0.8)
+        else:
+            scores.append(0.0)
+    return scores
+
+
 def match_format_exactly(prompts, completions, **kwargs):
-    """Weak shaping: +0.5 if the whole template parses, 0 otherwise."""
+    """Moderate shaping: reward the exact required template."""
     return [
-        0 if match_format.search(r) is None else 0.5
+        0 if match_format.search(r) is None else 1.25
         for r in completions
     ]
 
 
 def match_format_approximately(prompts, completions, **kwargs):
-    """Weak shaping: reward tag presence without letting format dominate."""
+    """Reward tag progress while still penalising missing structure."""
     scores = []
     for response in completions:
         s = 0.0
-        s += 0.1 if response.count(reasoning_start) == 1 else -0.05
-        s += 0.1 if response.find(reasoning_start) == 0 else -0.05
-        s += 0.1 if response.count(reasoning_end) == 1 else -0.05
-        s += 0.1 if response.count(solution_start) == 1 else -0.05
-        s += 0.1 if response.count(solution_end) == 1 else -0.05
+        s += 0.2 if response.count(reasoning_start) == 1 else -0.05
+        s += 0.2 if response.find(reasoning_start) == 0 else -0.05
+        s += 0.2 if response.count(reasoning_end) == 1 else -0.05
+        s += 0.2 if response.count(solution_start) == 1 else -0.05
+        s += 0.2 if response.count(solution_end) == 1 else -0.05
         scores.append(s)
     return scores
 
@@ -93,13 +111,13 @@ def check_answer(prompts, completions, answer, **kwargs):
     scores = []
     for guess, true in zip(extracted, answer):
         if guess is None:
-            scores.append(0)
+            scores.append(0.0)
             continue
         number = number_pattern.search(guess)
         guess_num = number.group(0) if number is not None else guess
         scores.append(_numeric_reward(
             guess_num, true, correct=4.0, close_10=1.0, close_20=0.5,
-            wrong=-1.25,
+            wrong=-0.5,
         ))
     return scores
 
@@ -127,15 +145,19 @@ def check_numbers(prompts, completions, answer, **kwargs):
 
 
 def length_penalty(prompts, completions, **kwargs):
-    """Mildly discourage long generic completions after 160 words."""
+    """Discourage rambling only after the response has the required template."""
     scores = []
     for response in completions:
+        if match_format.search(response) is None:
+            scores.append(0.0)
+            continue
         n_words = len(response.split())
-        scores.append(max(-1.0, -0.002 * max(0, n_words - 160)))
+        scores.append(max(-0.5, -0.001 * max(0, n_words - 220)))
     return scores
 
 
 REWARD_FNS = [
+    no_answer_penalty,
     match_format_exactly,
     match_format_approximately,
     check_answer,
