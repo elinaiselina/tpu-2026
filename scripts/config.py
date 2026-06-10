@@ -45,8 +45,8 @@ NUM_GENERATIONS = 2        # G in the GRPO paper — group size for advantage no
 
 # ====== GRPO loss ======
 NUM_ITERATIONS = 1         # mu — PPO-style inner optimisation passes per batch
-BETA = 0.08                # KL penalty coefficient (anchors to reference model)
-EPSILON = 0.2              # PPO-style clip range
+BETA = 0.15                # stronger KL anchor to preserve base-model accuracy
+EPSILON = 0.1              # smaller PPO-style clip range for smoother updates
 
 # ====== Training ======
 TRAIN_MICRO_BATCH_SIZE = 1
@@ -57,7 +57,7 @@ NUM_EPOCHS = 1
 MAX_STEPS = int(NUM_BATCHES * NUM_ITERATIONS * TRAIN_FRACTION * NUM_EPOCHS)
 
 # ====== Optimiser ======
-LEARNING_RATE = 3e-6
+LEARNING_RATE = 1.5e-6
 B1 = 0.9
 B2 = 0.99
 WEIGHT_DECAY = 0.1
