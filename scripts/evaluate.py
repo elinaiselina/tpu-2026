@@ -9,11 +9,14 @@ Run as:
     python evaluate.py
 """
 import argparse
+import os
 
 from tqdm.auto import tqdm
 from tunix.generate import sampler as sampler_lib
+from tunix.sft import checkpoint_manager as ckpt_manager_lib
 
 from config import (
+    CKPT_DIR,
     GENERATION_CONFIGS,
     MAX_PROMPT_LENGTH,
     NUM_TEST_BATCHES,
@@ -97,6 +100,11 @@ def main():
     base, cfg = load_base_model(local_path, mesh)
     lora = get_lora_model(base, mesh)
     tokenizer, eos_tokens = load_tokenizer(eos_tokens)
+
+    actor_ckpt_dir = os.path.join(CKPT_DIR, "actor")
+    ckpt_mgr = ckpt_manager_lib.CheckpointManager(actor_ckpt_dir)
+    step, _ = ckpt_mgr.maybe_restore(lora, restore_only_lora_params=True)
+    print(f"Restored LoRA weights from checkpoint step {step}")
 
     _, _, test_ds = build_train_val_test(
         NUM_BATCHES, NUM_TEST_BATCHES, TRAIN_MICRO_BATCH_SIZE, TRAIN_FRACTION,
