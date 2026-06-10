@@ -1,21 +1,17 @@
 """Reward functions for GRPO on GSM8K.
 
-Reward shaping rationale
-------------------------
-Pure correctness reward is very sparse: the model must produce a parseable
-number AND get it right. Early in training it does neither, so the gradient
-signal is near-zero. We add cheap shaping rewards that are non-zero almost
-immediately:
+This variant keeps the baseline's useful shaping signal, but makes true
+answer correctness dominate the reward. The original reward assigned format
+rewards on the same scale as correctness, so the policy could improve reward
+by learning tags and generic reasoning while losing numeric accuracy.
 
-  1. match_format_exactly        — full template match  (large, sparse)
-  2. match_format_approximately  — count of expected tags (dense, easy)
-  3. check_answer                — exact / close / wrong numeric match
-  4. check_numbers               — fallback that just extracts a number
+The total reward is still the sum of REWARD_FNS, but the scales are:
 
-The total per-rollout reward is the sum across all four. GRPO then normalises
-this within the group of G rollouts to compute the advantage. This is the
-"group-relative" part of GRPO: no value network is learned; advantages come
-from comparing siblings drawn from the same prompt.
+  1. match_format_exactly        -- weak full-template shaping, max +0.5
+  2. match_format_approximately  -- weak tag-count shaping, range [-0.25,+0.5]
+  3. check_answer                -- main correctness reward, max +4.0
+  4. check_numbers               -- small fallback only when strict format fails
+  5. length_penalty              -- mild penalty for long generic completions
 """
 import re
 
@@ -31,35 +27,63 @@ match_format = re.compile(
 )
 
 match_numbers = re.compile(
-    rf"{solution_start}.*?([\d\.]{{1,}})",
+    rf"{solution_start}.*?(-?\d[\d,]*(?:\.\d+)?)",
     flags=re.MULTILINE | re.DOTALL,
 )
 
+number_pattern = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+
+def _to_float(text):
+    if text is None:
+        return None
+    try:
+        return float(text.strip().replace(",", ""))
+    except Exception:
+        return None
+
+
+def _numeric_reward(guess, true, correct, close_10, close_20, wrong):
+    """Return a graded numeric reward after normalising comma formatting."""
+    g = _to_float(guess)
+    t = _to_float(true)
+    if g is None or t is None:
+        return wrong
+    if g == t:
+        return correct
+    if t != 0:
+        ratio = g / t
+        if 0.9 <= ratio <= 1.1:
+            return close_10
+        if 0.8 <= ratio <= 1.2:
+            return close_20
+    return wrong
+
 
 def match_format_exactly(prompts, completions, **kwargs):
-    """+3 if the whole template parses, 0 otherwise."""
+    """Weak shaping: +0.5 if the whole template parses, 0 otherwise."""
     return [
-        0 if match_format.search(r) is None else 3.0
+        0 if match_format.search(r) is None else 0.5
         for r in completions
     ]
 
 
 def match_format_approximately(prompts, completions, **kwargs):
-    """Up to +2.5 for having each of the five expected tags exactly once."""
+    """Weak shaping: reward tag presence without letting format dominate."""
     scores = []
     for response in completions:
         s = 0.0
-        s += 0.5 if response.count(reasoning_start) == 1 else -0.5
-        s += 0.5 if response.find(reasoning_start) == 0 else -0.5
-        s += 0.5 if response.count(reasoning_end) == 1 else -0.5
-        s += 0.5 if response.count(solution_start) == 1 else -0.5
-        s += 0.5 if response.count(solution_end) == 1 else -0.5
+        s += 0.1 if response.count(reasoning_start) == 1 else -0.05
+        s += 0.1 if response.find(reasoning_start) == 0 else -0.05
+        s += 0.1 if response.count(reasoning_end) == 1 else -0.05
+        s += 0.1 if response.count(solution_start) == 1 else -0.05
+        s += 0.1 if response.count(solution_end) == 1 else -0.05
         scores.append(s)
     return scores
 
 
 def check_answer(prompts, completions, answer, **kwargs):
-    """Reward correctness of the bracketed answer with partial credit."""
+    """Main reward: correctness of the bracketed answer with partial credit."""
     extracted = [
         guess.group(1) if r is not None and (guess := match_format.search(r)) is not None else None
         for r in completions
@@ -71,49 +95,50 @@ def check_answer(prompts, completions, answer, **kwargs):
         if guess is None:
             scores.append(0)
             continue
-        if guess == true:
-            scores.append(3.0)
-        elif guess.strip() == true.strip():
-            scores.append(1.5)
-        else:
-            try:
-                ratio = float(guess) / float(true)
-                if 0.9 <= ratio <= 1.1:
-                    scores.append(0.5)
-                elif 0.8 <= ratio <= 1.2:
-                    scores.append(0.25)
-                else:
-                    scores.append(-1.0)
-            except Exception:
-                scores.append(-0.5)
+        number = number_pattern.search(guess)
+        guess_num = number.group(0) if number is not None else guess
+        scores.append(_numeric_reward(
+            guess_num, true, correct=4.0, close_10=1.0, close_20=0.5,
+            wrong=-1.25,
+        ))
     return scores
 
 
 def check_numbers(prompts, completions, answer, **kwargs):
-    """Fallback: extract any number after <answer> and compare numerically."""
-    question = kwargs["question"]
+    """Small fallback numeric reward only when strict format did not parse."""
     extracted = [
         guess.group(1) if (guess := match_numbers.search(r)) is not None else None
         for r in completions
     ]
 
-    print("START ============================")
-    print(f"Question:\t{question[0]}")
-    print(f"Answer:\t{answer[0]}")
-    print(f"Response:\t{completions[0]}")
-    print(f"Extracted:\t{extracted[0]}")
-    print("END ==============================")
-
     scores = []
-    for guess, true in zip(extracted, answer):
+    for response, guess, true in zip(completions, extracted, answer):
+        if match_format.search(response) is not None:
+            scores.append(0)
+            continue
         if guess is None:
             scores.append(0)
             continue
-        try:
-            scores.append(1.5 if float(guess.strip()) == float(true.strip()) else 0.0)
-        except Exception:
-            scores.append(0)
+        scores.append(_numeric_reward(
+            guess, true, correct=0.5, close_10=0.2, close_20=0.1,
+            wrong=0.0,
+        ))
     return scores
 
 
-REWARD_FNS = [match_format_exactly, match_format_approximately, check_answer, check_numbers]
+def length_penalty(prompts, completions, **kwargs):
+    """Mildly discourage long generic completions after 160 words."""
+    scores = []
+    for response in completions:
+        n_words = len(response.split())
+        scores.append(max(-1.0, -0.002 * max(0, n_words - 160)))
+    return scores
+
+
+REWARD_FNS = [
+    match_format_exactly,
+    match_format_approximately,
+    check_answer,
+    check_numbers,
+    length_penalty,
+]
