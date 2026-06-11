@@ -117,7 +117,7 @@ def check_answer(prompts, completions, answer, **kwargs):
         guess_num = number.group(0) if number is not None else guess
         scores.append(_numeric_reward(
             guess_num, true, correct=4.0, close_10=1.0, close_20=0.5,
-            wrong=-0.5,
+            wrong=-1.5,
         ))
     return scores
 
