@@ -8,8 +8,8 @@ only after the required tags are present.
 The total reward is still the sum of REWARD_FNS, but the scales are:
 
   1. no_answer_penalty           -- explicit empty/missing-answer penalty
-  2. match_format_exactly        -- light full-template shaping, max +0.5
-  3. match_format_approximately  -- tag-count shaping, range [-0.25,+0.25]
+  2. match_format_exactly        -- light full-template shaping, max +0.8
+  3. match_format_approximately  -- tag-count shaping, minimal tag shaping
   4. check_answer                -- main correctness reward, max +4.0
   5. check_numbers               -- small fallback only when strict format fails
   6. length_penalty              -- only applies once the full template parses
@@ -79,9 +79,9 @@ def no_answer_penalty(prompts, completions, **kwargs):
 
 
 def match_format_exactly(prompts, completions, **kwargs):
-    """Light shaping: reward the exact required template."""
+    """Stronger shaping: reward the exact required template."""
     return [
-        0 if match_format.search(r) is None else 0.5
+        0 if match_format.search(r) is None else 0.8
         for r in completions
     ]
 
@@ -91,11 +91,11 @@ def match_format_approximately(prompts, completions, **kwargs):
     scores = []
     for response in completions:
         s = 0.0
-        s += 0.05 if response.count(reasoning_start) == 1 else -0.05
-        s += 0.05 if response.find(reasoning_start) == 0 else -0.05
-        s += 0.05 if response.count(reasoning_end) == 1 else -0.05
-        s += 0.05 if response.count(solution_start) == 1 else -0.05
-        s += 0.05 if response.count(solution_end) == 1 else -0.05
+        s += 0.02 if response.count(reasoning_start) == 1 else -0.08
+        s += 0.02 if response.find(reasoning_start) == 0 else -0.08
+        s += 0.02 if response.count(reasoning_end) == 1 else -0.08
+        s += 0.02 if response.count(solution_start) == 1 else -0.08
+        s += 0.02 if response.count(solution_end) == 1 else -0.08
         scores.append(s)
     return scores
 
@@ -145,14 +145,14 @@ def check_numbers(prompts, completions, answer, **kwargs):
 
 
 def length_penalty(prompts, completions, **kwargs):
-    """Discourage rambling only after the response has the required template."""
+    """Discourage long formatted responses earlier and more strongly."""
     scores = []
     for response in completions:
         if match_format.search(response) is None:
             scores.append(0.0)
             continue
         n_words = len(response.split())
-        scores.append(max(-0.5, -0.001 * max(0, n_words - 220)))
+        scores.append(max(-1.0, -0.002 * max(0, n_words - 180)))
     return scores
 
 

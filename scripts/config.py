@@ -66,11 +66,11 @@ MAX_GRAD_NORM = 0.1        # tight clipping keeps KL well-behaved
 
 # ====== Checkpointing ======
 _HOME = os.path.expanduser("~")
-INTERMEDIATE_CKPT_DIR = f"{_HOME}/tpu-2026/outputs/ckpts/intermediate/"
-CKPT_DIR = f"{_HOME}/tpu-2026/outputs/ckpts/"
-TENSORBOARD_DIR = f"{_HOME}/tpu-2026/outputs/tensorboard/"
+INTERMEDIATE_CKPT_DIR = f"{_HOME}/tpu-2026/outputs/ckpts_i3_accuracy_v6/intermediate/"
+CKPT_DIR = f"{_HOME}/tpu-2026/outputs/ckpts_i3_accuracy_v6/"
+TENSORBOARD_DIR = f"{_HOME}/tpu-2026/outputs/tensorboard_i3_accuracy_v6/"
 SAVE_INTERVAL_STEPS = 500
-MAX_TO_KEEP = 4
+MAX_TO_KEEP = 10
 
 # ====== Inference presets ======
 GENERATION_CONFIGS = {

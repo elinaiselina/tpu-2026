@@ -30,9 +30,13 @@ from config import (
 
 def download_weights():
     """Snapshot the HF repo locally and read the EOS token IDs."""
-    print(f"Downloading {MODEL_ID} from Hugging Face...")
-    local_path = snapshot_download(repo_id=MODEL_ID, ignore_patterns=["*.pth"])
-    print(f"Model downloaded to: {local_path}")
+    local_path = os.environ.get("LOCAL_MODEL_PATH")
+    if local_path:
+        print(f"Using local model path: {local_path}")
+    else:
+        print(f"Downloading {MODEL_ID} from Hugging Face...")
+        local_path = snapshot_download(repo_id=MODEL_ID, ignore_patterns=["*.pth"])
+        print(f"Model downloaded to: {local_path}")
 
     eos_tokens = []
     cfg_path = os.path.join(local_path, "generation_config.json")
