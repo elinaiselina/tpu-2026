@@ -1,0 +1,335 @@
+{
+  "label": "base",
+  "preset": "greedy",
+  "seed": 0,
+  "base": true,
+  "step": null,
+  "correct": 31,
+  "total": 64,
+  "acc": 48.4375,
+  "partial_acc": 50.0,
+  "format_acc": 9.375,
+  "per_example": [
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": true
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": true
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": true
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": true
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": true
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": false,
+      "partial": false,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": false
+    },
+    {
+      "correct": true,
+      "partial": true,
+      "format": true
+    }
+  ],
+  "timestamp": "20260614_123553"
+}

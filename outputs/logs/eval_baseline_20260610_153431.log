@@ -1,0 +1,21 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1781105676.345238  225122 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1781105676.346658  225122 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1781105677.634171  225122 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1781105677.634933  225122 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Downloading google/gemma-3-1b-it from Hugging Face...
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 87199.67it/s]
+/home/ext_elinajin2004_gmail_com/venvs/tunix/lib/python3.12/site-packages/qwix/_src/providers/lora.py:44: UserWarning: rngs must be provided for NNX models to initialize LoRA weights. Please specify rngs=nnx.Rngs(...) in apply_lora_to_model.
+  warnings.warn(
+Model downloaded to: /home/ext_elinajin2004_gmail_com/.cache/huggingface/hub/models--google--gemma-3-1b-it/snapshots/dcc83ea841ab6100d6b47a070329e1ba4cf78752
+Restored LoRA weights from checkpoint step 3364
+  0%|          | 0/64 [00:00<?, ?it/s]  2%|▏         | 1/64 [00:13<14:20, 13.66s/it]  6%|▋         | 4/64 [00:30<07:11,  7.19s/it]  9%|▉         | 6/64 [00:31<04:02,  4.19s/it] 11%|█         | 7/64 [00:31<03:06,  3.27s/it] 16%|█▌        | 10/64 [00:32<01:38,  1.83s/it] 22%|██▏       | 14/64 [00:32<00:47,  1.06it/s] 27%|██▋       | 17/64 [00:34<00:34,  1.34it/s] 33%|███▎      | 21/64 [00:34<00:19,  2.17it/s] 39%|███▉      | 25/64 [00:34<00:11,  3.27it/s] 44%|████▍     | 28/64 [00:34<00:10,  3.57it/s] 50%|█████     | 32/64 [00:35<00:07,  4.28it/s] 53%|█████▎    | 34/64 [00:36<00:08,  3.48it/s] 56%|█████▋    | 36/64 [00:37<00:08,  3.19it/s] 58%|█████▊    | 37/64 [00:38<00:09,  2.70it/s] 64%|██████▍   | 41/64 [00:39<00:08,  2.86it/s] 66%|██████▌   | 42/64 [00:39<00:07,  2.75it/s] 70%|███████   | 45/64 [00:40<00:05,  3.43it/s] 75%|███████▌  | 48/64 [00:41<00:04,  3.40it/s] 81%|████████▏ | 52/64 [00:41<00:02,  5.26it/s] 88%|████████▊ | 56/64 [00:41<00:01,  7.55it/s] 94%|█████████▍| 60/64 [00:41<00:00, 10.24it/s]100%|██████████| 64/64 [00:41<00:00, 13.16it/s]100%|██████████| 64/64 [00:41<00:00,  1.53it/s]
+===> corr=1 total=10 acc=10.00% partial=10.00% fmt=20.00%
+===> corr=1 total=20 acc=5.00% partial=5.00% fmt=15.00%
+===> corr=1 total=30 acc=3.33% partial=3.33% fmt=10.00%
+===> corr=2 total=40 acc=5.00% partial=7.50% fmt=15.00%
+===> corr=2 total=50 acc=4.00% partial=8.00% fmt=16.00%
+===> corr=2 total=60 acc=3.33% partial=6.67% fmt=13.33%
+
+FINAL: correct=2/64  acc=3.12%  partial=6.25%  format=12.50%

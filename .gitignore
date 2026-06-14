@@ -22,12 +22,9 @@ dist/
 # datasets (downloaded by the notebook from kaggle/tfds at runtime)
 data/
 
-# run artifacts (checkpoints, wandb local cache, log files)
+# run artifacts (checkpoints, wandb local cache)
 ckpts_backup/
 outputs/ckpts/
-outputs/logs/
-outputs/tensorboard/
-*.tfevents.*
 wandb/
 scripts/wandb/
 scripts/*.log

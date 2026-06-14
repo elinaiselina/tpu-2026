@@ -1,0 +1,18 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1781105617.648311  223927 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1781105617.649678  223927 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1781105618.914446  223927 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1781105618.915205  223927 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Downloading google/gemma-3-1b-it from Hugging Face...
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 154771.37it/s]
+/home/ext_elinajin2004_gmail_com/venvs/tunix/lib/python3.12/site-packages/qwix/_src/providers/lora.py:44: UserWarning: rngs must be provided for NNX models to initialize LoRA weights. Please specify rngs=nnx.Rngs(...) in apply_lora_to_model.
+  warnings.warn(
+Model downloaded to: /home/ext_elinajin2004_gmail_com/.cache/huggingface/hub/models--google--gemma-3-1b-it/snapshots/dcc83ea841ab6100d6b47a070329e1ba4cf78752
+Traceback (most recent call last):
+  File "/home/ext_elinajin2004_gmail_com/tpu-2026/scripts/evaluate.py", line 129, in <module>
+    main()
+  File "/home/ext_elinajin2004_gmail_com/tpu-2026/scripts/evaluate.py", line 106, in main
+    step, _ = ckpt_mgr.restore(lora, restore_only_lora_params=True)
+              ^^^^^^^^^^^^^^^^
+AttributeError: 'CheckpointManager' object has no attribute 'restore'
